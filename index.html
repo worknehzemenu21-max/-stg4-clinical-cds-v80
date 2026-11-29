@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>STG 4th Ed. Specific Diagnosis CDS</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #0d9488;
+      --bg: #ffffff;
+      --card: #fafafa;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --chip-bg: #e0f2fe;
+      --chip-text: #0369a1;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      background: #ffffff;
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+    .app { width: 100%; max-width: 100%; min-height: 100vh; margin: 0; background: #ffffff; padding: 14px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    h1 { font-size: 1.15rem; margin: 0 0 4px; color: #0f4c81; }
+    .sub { font-size: 0.81rem; color: #4b5563; margin-bottom: 12px; }
+    .pill-usage { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .nav-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { padding: 7px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: #0f4c81; color: #fff; border-color: #0f4c81; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fafafa; }
+    .direct-dx-card { border: 1.5px solid #0f766e; background: #f0fdfa; position: relative; }
+    .input-wrap { position: relative; }
+    .card h3 { margin: 12px 0 6px; font-size: 0.95rem; color: #1f2937; }
+    .card h3:first-child { margin-top: 0; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin: 6px 0 3px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; color: #111827; }
+    textarea { min-height: 68px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 9px; font-size: 0.96rem; font-weight: 700; cursor: pointer; background: #0f4c81; color: #fff; margin-top: 8px; touch-action: manipulation; }
+    .btn-direct { background: #0f766e; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip { padding: 8px 12px; border-radius: 20px; border: 1px solid #94a3b8; background: #fff; font-size: 0.84rem; cursor: pointer; touch-action: manipulation; }
+    .chip.active { background: #0f4c81; color: #fff; border-color: #0f4c81; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .badge { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
+    ul { margin: 6px 0 12px; padding-left: 18px; }
+    li { margin-bottom: 6px; font-size: 0.9rem; line-height: 1.45; }
+    .cc-tag { font-size: 0.82rem; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; }
+    .teach-box { background: #f0f9ff; border: 1px solid #bae6fd; color: #0c4a6e; border-radius: 9px; padding: 10px; margin-bottom: 10px; font-size: 0.88rem; }
+    .final-dx-box { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 9px; padding: 10px; margin-top: 10px; font-size: 0.9rem; }
+    .copy-status { font-size: 0.84rem; color: #065f46; font-weight: 700; margin-top: 6px; }
+
+    /* Live Specific Diagnosis Dropdown */
+    .suggest-box {
+      display: none;
+      margin-top: 6px;
+      border: 1.5px solid #0f766e;
+      border-radius: 10px;
+      background: #ffffff;
+      max-height: 250px;
+      overflow-y: auto;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+      z-index: 25;
+    }
+    .suggest-box.open { display: block; }
+    .suggest-header {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #0f766e;
+      background: #f0fdfa;
+      padding: 6px 10px;
+      border-bottom: 1px solid #ccfbf1;
+      display: flex;
+      justify-content: space-between;
+    }
+    .suggest-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover, .suggest-item.active-item {
+      background: #e0f2fe;
+    }
+    .suggest-title { font-weight: 700; color: #0f172a; }
+    .suggest-title mark {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 2px;
+      font-weight: 800;
+    }
+    .suggest-meta {
+      font-size: 0.72rem;
+      color: #0f766e;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 2px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    /* Index View */
+    .ref-header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: #fff; padding: 1rem 1.25rem; border-radius: 12px; margin-bottom: 1rem; }
+    .ref-header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .ref-brand h2 { font-size: 1.1rem; font-weight: 700; margin: 0; }
+    .ref-brand p { font-size: 0.8rem; opacity: 0.88; margin: 2px 0 0; }
+    .stats { display: flex; gap: 0.5rem; flex-wrap: wrap; font-size: 0.78rem; }
+    .stat-badge { background: rgba(255,255,255,0.16); padding: 0.28rem 0.65rem; border-radius: 999px; font-weight: 600; }
+    .controls { margin-top: 0.85rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .search-box { position: relative; width: 100%; }
+    .search-box input { width: 100%; padding: 0.65rem 2.5rem 0.65rem 0.9rem; border-radius: 10px; border: none; font-size: 0.95rem; background: #fff; color: #1e293b; }
+    .clear-btn { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); background: #e2e8f0; border: none; color: #1e293b; border-radius: 6px; padding: 0.2rem 0.5rem; font-size: 0.78rem; cursor: pointer; display: none; }
+    .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0.75rem; }
+    .diag-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 0.95rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; }
+    .diag-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+    .sec-code { font-size: 0.75rem; font-weight: 700; color: var(--accent); background: #f0fdfa; border: 1px solid #ccfbf1; padding: 0.15rem 0.45rem; border-radius: 5px; }
+    .page-tag { font-size: 0.75rem; font-weight: 700; color: var(--chip-text); background: var(--chip-bg); padding: 0.15rem 0.5rem; border-radius: 5px; }
+    .diag-name { font-size: 0.92rem; font-weight: 700; color: #1e293b; margin-top: 0.35rem; }
+    .diag-preview { font-size: 0.78rem; color: #475569; margin-top: 0.25rem; }
+    .diag-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.45rem; border-top: 1px dashed #e2e8f0; flex-wrap: wrap; }
+    .select-check { display: flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: #64748b; cursor: pointer; margin: 0; }
+    .copy-btn { background: var(--primary); color: #fff; border: none; border-radius: 6px; padding: 0.32rem 0.65rem; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .copy-btn.use-btn { background: #0f766e; }
+    .copy-btn.copied { background: var(--accent); }
+    .selection-bar { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: var(--primary-dark); color: #fff; padding: 0.65rem 1rem; border-radius: 12px; display: none; align-items: center; gap: 0.75rem; z-index: 30; }
+    .selection-bar.visible { display: flex; }
+    .selection-bar button { background: var(--accent); color: #fff; border: none; border-radius: 7px; padding: 0.38rem 0.75rem; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .selection-bar button.secondary { background: rgba(255,255,255,0.18); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div>
+        <h1>STG 4th Ed. Specific Diagnosis CDS</h1>
+        <div class="sub">ፊደል/ስፔሊንግ ሲጽፉ በቀጥታ Specific Diagnosis አማራጮችና ልዩ ህክምና ይመጣሉ</div>
+      </div>
+      <div id="usagePill" class="pill-usage">Cases Completed: 0</div>
+    </div>
+
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" onclick="switchView('clinicalView', this)">Clinical Workflow</button>
+      <button type="button" class="tab-btn" onclick="switchView('indexView', this)">All Specific Diagnoses</button>
+    </div>
+
+    <div id="clinicalView" class="view active">
+      <div id="step1" class="step active">
+        <span class="badge">Page 1 • Specific Diagnosis Search &amp; Direct Treatment</span>
+        <div class="card">
+          <h3>Patient &amp; Vitals (Optional)</h3>
+          <div class="row">
+            <div><label for="age">Age</label><input id="age" type="text" placeholder="e.g. 28" /></div>
+            <div><label for="weight">Weight (kg)</label><input id="weight" type="number" step="0.1" placeholder="e.g. 60" /></div>
+          </div>
+          <div class="row">
+            <div><label for="bp">BP (mmHg)</label><input id="bp" type="text" placeholder="120/80" /></div>
+            <div><label for="spo2">SpO2 (%)</label><input id="spo2" type="text" placeholder="98" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Chief Complaint / Specific Diagnosis (Spelling Search)</h3>
+          <div class="input-wrap">
+            <textarea id="cc" placeholder="ስፔሊንግ ጻፍ (ለምሳሌ Peptic, Malaria, Atrial, Pneumonia, Typhoid, Seizure...) — Specific Diagnosis ይመጣል..."></textarea>
+            <div id="ccSuggest" class="suggest-box"></div>
+          </div>
+          <label for="ccDuration">Duration</label>
+          <input id="ccDuration" type="text" placeholder="e.g. 3 days" />
+          <button type="button" class="btn" onclick="goStep2()">Continue →</button>
+        </div>
+
+        <div class="card direct-dx-card">
+          <h3>Direct Specific Diagnosis (2-Page Shortcut)</h3>
+          <div class="input-wrap">
+            <input id="directDiagnosis" type="text" autocomplete="off" placeholder="Specific Diagnosis ጻፍ (ለምሳሌ Peptic Ulcer, Atrial Fibrillation, Malaria, Pneumonia, Type-2 DM)..." />
+            <div id="directSuggest" class="suggest-box"></div>
+          </div>
+          <button type="button" class="btn btn-direct" onclick="goDirectPage2()">Direct Diagnosis → (Specific Treatment)</button>
+        </div>
+      </div>
+
+      <div id="step2" class="step">
+        <span class="badge">Step 2 • Signs &amp; Symptoms</span>
+        <div class="card">
+          <div id="ccContextBanner" class="cc-tag"></div>
+          <div id="symptomChips" class="chips"></div>
+        </div>
+        <button type="button" class="btn" onclick="goStep4()">Generate Specific Summary →</button>
+        <button type="button" class="btn btn-secondary" onclick="showStep('step1')">← Back</button>
+      </div>
+
+      <div id="step4" class="step">
+        <span id="step4Badge" class="badge">Specific Clinical Summary</span>
+        <div class="card" id="finalSummary"></div>
+        <button type="button" class="btn" onclick="copySummaryText()">Copy Summary</button>
+        <p id="copyStatusMsg" class="copy-status"></p>
+        <button type="button" class="btn btn-secondary" onclick="showStep('step1')">← Back to Start</button>
+      </div>
+    </div>
+
+    <div id="indexView" class="view">
+      <div class="ref-header">
+        <div class="ref-header-top">
+          <div class="ref-brand">
+            <h2>Specific Diagnoses &amp; STG 4th Ed. Treatments</h2>
+            <p>እያንዳንዱ ዲያግኖሲስ ልዩ ህክምና እና ገፅ መረጃ ያለው</p>
+          </div>
+          <div class="stats">
+            <span class="stat-badge" id="totalCountBadge">ጠቅላላ: 0</span>
+            <span class="stat-badge" id="visibleCountBadge">የሚታዩ: 0</span>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Specific Diagnosis ስም፣ መድኃኒት ወይም ገፅ ፈልግ...">
+            <button type="button" class="clear-btn" id="clearSearchBtn">✕</button>
+          </div>
+        </div>
+      </div>
+      <div id="mainContent"></div>
+    </div>
+  </div>
+
+  <div class="selection-bar" id="selectionBar">
+    <span id="selectedCountText">0 ተመርጠዋል</span>
+    <button type="button" id="copySelectedBtn">ቅዳ</button>
+    <button type="button" class="secondary" id="clearSelectionBtn">አጥፋ</button>
+  </div>
+
+  <script>
+    const SPECIFIC_DIAGNOSES = [
+      {
+        section: "4.1.1",
+        name: "PAROXYSMAL SUPRAVENTRICULAR TACHYCARDIA (PSVT)",
+        page: 88,
+        firstLine: "Vagal maneuvers (Valsalva / carotid sinus massage if no bruit); if persistent & stable: Adenosine 6 mg IV rapid push, then 12 mg IV if needed (Route: IV • Duration: Acute termination).",
+        secondLine: "Verapamil 2.5–5 mg IV over 2 min or Diltiazem 0.25 mg/kg IV or Metoprolol 5 mg IV; oral prophylaxis with Beta-blocker or CCB (Route: IV/PO • Duration: Acute & maintenance).",
+        surgical: "Synchronized electrical cardioversion (50–100 J) immediately if hemodynamically unstable; electrophysiology ablation for recurrent SVT.",
+        nutrition: "Avoid excess caffeine, alcohol, and stimulant energy drinks; maintain balanced potassium/magnesium intake.",
+        nonPharm: "Continuous ECG & BP monitoring during IV therapy; educate patient on vagal triggers and palpitation warning signs; cardiology follow-up."
+      },
+      {
+        section: "4.1.1.1",
+        name: "ATRIAL FIBRILLATION AND FLUTTER",
+        page: 89,
+        firstLine: "Rate control: Metoprolol 25–100 mg PO daily (or 5 mg IV) or Diltiazem/Verapamil (if LVEF >40%); Anticoagulation per CHA2DS2-VASc using Warfarin (target INR 2.0–3.0) or Rivaroxaban/Dabigatran (Route: PO/IV • Duration: Ongoing).",
+        secondLine: "Digoxin 0.125–0.25 mg PO/IV daily (especially if HF/low BP) or Amiodarone for rhythm/rate control when indicated (Route: PO/IV • Duration: Per specialist).",
+        surgical: "Urgent synchronized cardioversion if unstable AFib; catheter ablation or left atrial appendage closure in selected refractory cases.",
+        nutrition: "Limit alcohol strictly (major AFib trigger), moderate caffeine, maintain healthy weight and low-sodium diet.",
+        nonPharm: "Monitor heart rate, bleeding signs, and regular INR (if on warfarin); stroke prevention counseling and outpatient follow-up."
+      },
+      {
+        section: "4.1.1.2",
+        name: "VENTRICULAR TACHYCARDIA",
+        page: 94,
+        firstLine: "If stable monomorphic VT: Amiodarone 150 mg IV over 10 min (then 1 mg/min for 6h, 0.5 mg/min for 18h) or Lidocaine 1–1.5 mg/kg IV (Route: IV • Duration: Acute).",
+        secondLine: "Procainamide or repeat Amiodarone bolus/infusion + electrolyte correction (K+ and Mg2+) (Route: IV • Duration: Acute ICU/ward).",
+        surgical: "Immediate unsynchronized defibrillation (if pulseless) or synchronized cardioversion (if unstable with pulse); ICD evaluation for secondary prevention.",
+        nutrition: "Avoid stimulants/caffeine/alcohol; maintain normal potassium and magnesium intake.",
+        nonPharm: "Continuous cardiac monitoring, emergency resuscitation readiness, treat underlying ischemia/electrolyte abnormality."
+      },
+      {
+        section: "4.2.1",
+        name: "ACUTE HEART FAILURE",
+        page: 97,
+        firstLine: "Furosemide 20–40 mg IV slow bolus (or higher if on chronic loop diuretic) + supplemental O2 to keep SpO2 ≥90–94% (Route: IV/Inhalation • Duration: Acute stabilization).",
+        secondLine: "IV Vasodilators (Nitroglycerin if SBP >90–110 mmHg) or Dobutamine/Dopamine if hypoperfusion/low output (Route: IV infusion • Duration: Acute ICU/ward).",
+        surgical: "Non-invasive positive pressure ventilation (CPAP/BiPAP) or endotracheal intubation for respiratory failure; ultrafiltration/mechanical support if refractory.",
+        nutrition: "Fluid restriction (typically 1.5 L/day in severe/hyponatremic HF) and low sodium (<2 g/day); small frequent meals.",
+        nonPharm: "Semi-Fowler/upright positioning, strict intake/output & daily weight monitoring, identify triggers (ischemia, arrhythmia, infection, non-adherence)."
+      },
+      {
+        section: "4.2.4",
+        name: "CHRONIC HEART FAILURE",
+        page: 105,
+        firstLine: "Guideline-directed therapy for HFrEF: ACEi (Enalapril 2.5–20 mg PO BID) or ARB + Beta-blocker (Carvedilol/Bisoprolol/Metoprolol succinate, started low & titrated) + Spironolactone 12.5–25 mg PO daily + Furosemide PO PRN congestion (Route: PO • Duration: Lifelong).",
+        secondLine: "Hydralazine + Isosorbide dinitrate (especially if ACEi/ARB intolerant or African ancestry) or Digoxin for persistent symptoms (Route: PO • Duration: Lifelong).",
+        surgical: "Cardiac resynchronization therapy (CRT), ICD, or valve surgery/repair if underlying valvular or conduction disease is indicated.",
+        nutrition: "Restrict sodium (<2 g/day), limit fluids if fluid-overloaded or hyponatremic, prevent cardiac cachexia with adequate protein.",
+        nonPharm: "Daily morning weight check (report ≥2 kg gain in 3 days), structured cardiac rehab/exercise as tolerated, vaccination (influenza/pneumococcal)."
+      },
+      {
+        section: "4.3.2",
+        name: "HYPERTENSIVE EMERGENCIES",
+        page: 116,
+        firstLine: "Controlled BP reduction (max 25% in first hour): Labetalol 20 mg IV bolus (then 20–80 mg q10min up to 300 mg) or Nicardipine IV infusion or Hydralazine IV (Route: IV • Duration: Acute emergency).",
+        secondLine: "Sodium Nitroprusside IV infusion (with arterial/BP monitoring) or transition to oral antihypertensives once end-organ damage stabilizes (Route: IV then PO • Duration: Acute).",
+        surgical: "Immediate surgical/endovascular repair for aortic dissection; neurosurgical evaluation if hypertensive intracranial hemorrhage/edema requires intervention.",
+        nutrition: "NPO initially during acute emergency/stroke assessment; once stable, low-sodium DASH-style diet.",
+        nonPharm: "Continuous BP, neurological, and urine output monitoring in HDU/ICU; avoid precipitous BP drops (especially in ischemic stroke)."
+      },
+      {
+        section: "4.4.2",
+        name: "ACUTE CORONARY SYNDROME (UNSTABLE ANGINA & MI)",
+        page: 122,
+        firstLine: "Aspirin 162–325 mg PO chewed immediately + Clopidogrel 300–600 mg PO loading (then 75 mg/day) + Sublingual/IV Nitroglycerin for ischemic pain + Morphine IV if refractory pain + Anticoagulation (UFH or Enoxaparin) (Route: PO/SL/IV/SC • Duration: Acute & ≥12 mo DAPT).",
+        secondLine: "High-intensity Statin (Atorvastatin 40–80 mg PO daily) + Beta-blocker (Metoprolol) + ACE inhibitor within 24h if stable (Route: PO • Duration: Long-term secondary prevention).",
+        surgical: "Emergent Primary PCI (stenting) or Fibrinolytic therapy (e.g., Streptokinase/Tenecteplase within window for STEMI); CABG if multivessel/left main disease.",
+        nutrition: "Light/liquid diet during acute chest pain; heart-healthy Mediterranean/low-saturated-fat diet post-stabilization.",
+        nonPharm: "Immediate 12-lead ECG, cardiac enzymes, continuous defibrillator/rhythm monitoring, strict bed rest initially, smoking cessation."
+      },
+      {
+        section: "4.5",
+        name: "RHEUMATIC HEART DISEASE / ACUTE RHEUMATIC FEVER",
+        page: 128,
+        firstLine: "Eradicate Group A Strep: Benzathine Penicillin G 1.2 million IU IM single dose (or Phenoxymethylpenicillin PO ×10 days) + Anti-inflammatory: Aspirin (for arthritis) or Prednisolone (for carditis) (Route: IM/PO • Duration: Acute + secondary prophylaxis).",
+        secondLine: "If penicillin-allergic: Erythromycin or Azithromycin PO for acute pharyngitis/eradication (Route: PO • Duration: 5–10 days).",
+        surgical: "Valve repair or valve replacement if severe chronic rheumatic valvular disease causes refractory heart failure/symptoms.",
+        nutrition: "Balanced high-protein, calorie-adequate diet; restrict salt/fluid if rheumatic carditis/heart failure is present.",
+        nonPharm: "Secondary antibiotic prophylaxis (Benzathine Penicillin G IM q3–4 weeks) per STG duration, bed rest during active carditis, regular echo follow-up."
+      },
+      {
+        section: "5.1.1",
+        name: "TYPE-2 DIABETES MELLITUS",
+        page: 141,
+        firstLine: "Metformin 500 mg PO once or twice daily with meals, titrated up to 2000 mg/day (if eGFR ≥30–45 per STG) + lifestyle modification (Route: PO • Duration: Ongoing).",
+        secondLine: "Add Sulfonylurea (Glibenclamide or Glimepiride) or Insulin (NPH/Regular) if glycemic targets are unmet or if symptomatic hyperglycemia/ketosis occurs (Route: PO/SC • Duration: Ongoing).",
+        surgical: "Bariatric/metabolic surgery evaluation in severe obesity with refractory T2DM if indicated; foot wound debridement/revascularization for diabetic foot.",
+        nutrition: "Consistent carbohydrate meals, high fiber, low refined sugar/saturated fat, portion control tailored to BMI.",
+        nonPharm: "150 min/week moderate aerobic exercise, self-monitoring of blood glucose, annual eye/foot/renal screening, hypoglycemia education."
+      },
+      {
+        section: "5.1.2",
+        name: "TYPE-1 DIABETES MELLITUS",
+        page: 147,
+        firstLine: "Basal-bolus Insulin regimen: Intermediate/Long-acting Insulin (e.g., NPH or Glargine) + Short/Rapid-acting Insulin (Regular) before meals adjusted to blood glucose & carb intake (Route: SC • Duration: Lifelong).",
+        secondLine: "Adjust insulin doses/ratios or add specialist-guided regimen if frequent hypoglycemia or brittle glycemic control occurs (Route: SC • Duration: Lifelong).",
+        surgical: "Emergent surgical source control if severe infection/necrotizing soft-tissue infection precipitates DKA; diabetic retinopathy laser/vitrectomy when indicated.",
+        nutrition: "Structured carbohydrate counting/meal timing synchronized with insulin peak actions; carry fast-acting glucose for hypoglycemia.",
+        nonPharm: "Frequent blood glucose & ketone check during illness ('sick-day rules'), medical ID, regular HbA1c and microvascular complication screening."
+      },
+      {
+        section: "6.1",
+        name: "PEPTIC ULCER DISEASE (PUD) & DYSPEPSIA",
+        page: 180,
+        firstLine: "Omeprazole 20 mg PO once daily (or Pantoprazole 40 mg PO daily) for 4–8 weeks; if H. pylori positive/suspected per STG: triple therapy (Omeprazole + Amoxicillin 1g BID + Clarithromycin 500mg BID or Metronidazole 400–500mg TID for 10–14 days) (Route: PO • Duration: 2–8 weeks).",
+        secondLine: "Switch PPI or extend 8-week acid suppression; repeat H. pylori testing/second-line eradication regimen if symptoms persist (Route: PO • Duration: 4–8 weeks).",
+        surgical: "Urgent surgical repair for perforated peptic ulcer or refractory bleeding ulcer; endoscopy for alarm features (weight loss, anemia, age >50, dysphagia).",
+        nutrition: "Avoid spicy/acidic/fatty foods, coffee, alcohol, and NSAIDs; eat smaller, regular meals and avoid lying down right after eating.",
+        nonPharm: "Stop smoking and unnecessary NSAIDs, stress management, return immediately for hematemesis, melena, or severe sudden abdominal pain."
+      },
+      {
+        section: "6.2",
+        name: "GASTROESOPHAGEAL REFLUX DISEASE (GERD)",
+        page: 182,
+        firstLine: "Omeprazole 20 mg PO once daily 30 min before breakfast for 4–8 weeks + lifestyle modifications (Route: PO • Duration: 4–8 weeks).",
+        secondLine: "Increase PPI to twice daily or add H2-receptor antagonist / Alginate antacid for breakthrough nocturnal reflux (Route: PO • Duration: 4–8 weeks).",
+        surgical: "Upper GI endoscopy if alarm symptoms or refractory GERD; anti-reflux surgery (fundoplication) in selected refractory cases.",
+        nutrition: "Avoid late-night meals (within 2–3 hours of bed), chocolate, peppermint, caffeine, alcohol, citrus, and fatty foods.",
+        nonPharm: "Elevate head of bed by 15–20 cm, weight loss if overweight, avoid tight waistbands and tobacco."
+      },
+      {
+        section: "6.3",
+        name: "GASTROINTESTINAL BLEEDING",
+        page: 185,
+        firstLine: "Resuscitate with IV crystalloids (Normal Saline/Ringer's Lactate), crossmatch & transfuse PRBCs if unstable/Hb <7 g/dL (or <8–9 g/dL with CAD), NPO initially + IV Pantoprazole/Omeprazole 80 mg bolus then 8 mg/hr or 40 mg q12h for suspected upper GI bleed (Route: IV • Duration: Acute).",
+        secondLine: "If suspected variceal bleed: Octreotide or Terlipressin IV + Ceftriaxone 1 g IV daily + propranolol secondary prophylaxis once stabilized (Route: IV/PO • Duration: 3–5 days acute).",
+        surgical: "Urgent upper/lower GI endoscopy for hemostasis (banding/sclerotherapy/clipping); emergency surgery or interventional radiology if endoscopic hemostasis fails.",
+        nutrition: "Strict NPO during active bleeding/resuscitation; reintroduce clear liquids then soft diet once bleeding stops and airway/GI safety is confirmed.",
+        nonPharm: "Large-bore IV access ×2, continuous hemodynamic/CBC/coagulation monitoring, avoid NSAIDs/anticoagulants until evaluated."
+      },
+      {
+        section: "6.12",
+        name: "ACUTE PANCREATITIS",
+        page: 232,
+        firstLine: "Aggressive goal-directed IV crystalloid resuscitation (Lactated Ringer's / Normal Saline) + multimodal analgesia (Opioids / Paracetamol / NSAIDs if renal function normal) + antiemetics PRN (Route: IV/PO • Duration: Acute).",
+        secondLine: "Antibiotics ONLY if infected necrosis/cholangitis/extrapulmonary infection is confirmed or strongly suspected (Route: IV • Duration: Per indication).",
+        surgical: "Urgent ERCP/sphincterotomy for acute gallstone pancreatitis with cholangitis/biliary obstruction; cholecystectomy once recovered; necrosectomy if infected necrosis.",
+        nutrition: "Early low-fat oral or enteral (NG/NJ) feeding as soon as tolerated/pain improves rather than prolonged NPO.",
+        nonPharm: "Strict alcohol cessation (if alcoholic etiology), monitor serum amylase/lipase, electrolytes, calcium, glucose, and respiratory/renal status."
+      },
+      {
+        section: "8.5",
+        name: "MALARIA (UNCOMPLICATED & SEVERE)",
+        page: 351,
+        firstLine: "Uncomplicated P. falciparum: Artemether-Lumefantrine (20mg/120mg) PO weight-based (e.g., ≥35 kg: 4 tablets at 0, 8, 24, 36, 48, 60h over 3 days); Uncomplicated P. vivax: Chloroquine PO ×3 days + Primaquine (after G6PD check) ×14 days (Route: PO • Duration: 3–14 days).",
+        secondLine: "Severe Malaria: Artesunate 2.4 mg/kg IV/IM at 0, 12, 24h then once daily for at least 24h until able to take PO, followed by full 3-day course of Artemether-Lumefantrine (Route: IV/IM then PO • Duration: ≥3 days).",
+        surgical: "No routine surgery; urgent ICU/surgical/renal support if severe complications (splenic rupture, severe AKI, ARDS) arise.",
+        nutrition: "Encourage oral fluids and small nutrient-dense meals; IV dextrose/fluids if hypoglycemic or unable to tolerate PO.",
+        nonPharm: "Monitor temperature, parasitemia/RDT, blood glucose, urine output, and neurologic status; use ITNs and environmental vector control."
+      },
+      {
+        section: "8.6",
+        name: "TYPHOID FEVER (ENTERIC FEVER)",
+        page: 367,
+        firstLine: "Azithromycin 1 g PO day 1 then 500 mg PO once daily for 6 days (or Ciprofloxacin 500 mg PO BID ×7–10 days if susceptible) (Route: PO • Duration: 7–10 days).",
+        secondLine: "Severe/enteric fever requiring parenteral therapy: Ceftriaxone 2 g IV once daily for 10–14 days (Route: IV • Duration: 10–14 days).",
+        surgical: "Emergent surgical laparotomy if typhoid intestinal perforation or severe GI hemorrhage occurs.",
+        nutrition: "Safe boiled/bottled water, hygienic food, soft high-calorie meals as tolerated, oral rehydration if diarrhea/vomiting present.",
+        nonPharm: "Strict hand hygiene and safe sanitation/water precautions, antipyretics (Paracetamol) for fever, monitor for abdominal rigidity/bleeding."
+      },
+      {
+        section: "8.11",
+        name: "ACUTE BACTERIAL MENINGITIS",
+        page: 407,
+        firstLine: "Empiric acute bacterial meningitis: Ceftriaxone 2 g IV q12h + Vancomycin 15–20 mg/kg IV q8–12h (add Ampicillin if age >50/immunocompromised) + Dexamethasone 0.15 mg/kg IV q6h (given before/with first antibiotic dose) (Route: IV • Duration: 7–14 days per organism).",
+        secondLine: "Adjust antibiotics based on CSF Gram stain/culture/susceptibility (e.g., Meropenem or Penicillin G as indicated) (Route: IV • Duration: Per pathogen).",
+        surgical: "Urgent neurosurgical/ENT intervention if brain abscess, subdural empyema, hydrocephalus, or cranial trauma/CSF leak is present.",
+        nutrition: "NPO initially if altered consciousness/seizures; enteral/NG tube feeding once airway protected or safe oral diet upon recovery.",
+        nonPharm: "Airway/breathing support, seizure control, ICP precautions, droplet isolation initially until meningococcal meningitis excluded."
+      },
+      {
+        section: "8.16",
+        name: "SEPSIS AND SEPTIC SHOCK",
+        page: 434,
+        firstLine: "Sepsis bundle within 1st hour: Blood cultures before antibiotics + Broad-spectrum IV antibiotics (e.g., Ceftriaxone or Piperacillin-Tazobactam/Meropenem per source) + Crystalloid fluid resuscitation 30 mL/kg IV for hypotension/lactate elevation (Route: IV • Duration: Immediate & ongoing).",
+        secondLine: "Septic shock unresponsive to fluids: Norepinephrine IV infusion titrated to MAP ≥65 mmHg (add Vasopressin/Epinephrine if refractory) (Route: IV infusion • Duration: ICU/ward).",
+        surgical: "Urgent source control (abscess drainage, debridement of necrotizing infection, biliary decompression, or infected catheter removal).",
+        nutrition: "Early low-dose enteral nutrition once shock is controlled and GI tract is functional; avoid overfeeding early.",
+        nonPharm: "Continuous MAP, HR, RR, SpO2, urine output (target ≥0.5 mL/kg/hr), and lactate monitoring."
+      },
+      {
+        section: "8.17",
+        name: "URINARY TRACT INFECTION (UTI)",
+        page: 439,
+        firstLine: "Uncomplicated cystitis: Nitrofurantoin 100 mg PO BID ×5 days or Trimethoprim-Sulfamethoxazole 160/800 mg PO BID ×3 days or Ciprofloxacin/Norfloxacin per STG (Route: PO • Duration: 3–7 days).",
+        secondLine: "Acute pyelonephritis / complicated UTI: Ciprofloxacin 500 mg PO BID ×7–14 days or Ceftriaxone 1–2 g IV daily until afebrile then step down to oral therapy (Route: PO/IV • Duration: 7–14 days).",
+        surgical: "Urologic evaluation/relief of obstruction for stones, strictures, or perinephric abscess when indicated.",
+        nutrition: "Adequate oral fluid intake (unless fluid-restricted for cardiac/renal reasons); cranberry/hygiene measures as advised.",
+        nonPharm: "Complete full antibiotic course, void after intercourse, avoid holding urine, pregnancy check in women of childbearing age."
+      },
+      {
+        section: "9.1",
+        name: "ACUTE KIDNEY INJURY (AKI)",
+        page: 510,
+        firstLine: "Identify & reverse cause: Stop nephrotoxins (NSAIDs, aminoglycosides, contrast), restore volume with isotonic crystalloids if hypovolemic, optimize hemodynamics/BP (Route: IV • Duration: Acute).",
+        secondLine: "Treat life-threatening complications: Hyperkalemia (Calcium gluconate IV, Insulin+Dextrose IV), metabolic acidosis, or pulmonary edema/diuretics if volume overloaded (Route: IV • Duration: Acute).",
+        surgical: "Urgent urinary catheterization or nephrostomy/urologic decompression for obstructive uropathy; renal replacement therapy (hemodialysis) for refractory fluid overload, severe hyperkalemia, uremia, or acidosis.",
+        nutrition: "Avoid excessive potassium/phosphate/sodium intake during oliguria; provide adequate energy (~25–35 kcal/kg/day) and appropriate protein.",
+        nonPharm: "Strict daily weight and input/output chart, serial serum creatinine/urea/electrolytes, renal dose adjustment for all drugs."
+      },
+      {
+        section: "11.4",
+        name: "SEIZURE DISORDER AND EPILEPSY",
+        page: 615,
+        firstLine: "Active seizure / Status epilepticus: Airway & O2 + Diazepam 10 mg IV slow (or Lorazepam 4 mg IV / rectal diazepam) + Phenytoin 15–20 mg/kg IV slow infusion (<50 mg/min with ECG/BP monitoring); Chronic epilepsy: Carbamazepine or Sodium Valproate or Levetiracetam PO (Route: IV/PO • Duration: Acute & long-term).",
+        secondLine: "Refractory status: Phenobarbital IV or continuous IV infusion per protocol; alternative/add-on AED for chronic seizures (Route: IV/PO • Duration: Per protocol).",
+        surgical: "Urgent neuroimaging/neurosurgery if structural lesion, bleed, or tumor; epilepsy surgery evaluation for drug-resistant focal epilepsy.",
+        nutrition: "Safe oral diet when alert; avoid fasting/sleep deprivation and alcohol triggers.",
+        nonPharm: "Place in recovery position during seizure (never force objects into mouth), seizure diary, driving/water safety counseling, strict medication adherence."
+      },
+      {
+        section: "11.5",
+        name: "CEREBROVASCULAR DISEASE (STROKE)",
+        page: 619,
+        firstLine: "Acute stroke: Airway/O2, check blood glucose immediately, manage BP cautiously (avoid lowering BP aggressively in acute ischemic stroke unless >220/120 mmHg or thrombolysis/hemorrhage rules apply); Aspirin 160–300 mg PO after brain imaging excludes hemorrhage (Route: PO/IV • Duration: Acute & secondary).",
+        secondLine: "Secondary prevention: Clopidogrel or Aspirin + high-intensity Atorvastatin + long-term BP/diabetes/AFib control (Route: PO • Duration: Lifelong).",
+        surgical: "Urgent neurosurgical consultation for cerebellar stroke with compression, large hemispheric edema/herniation, or selected intracerebral hemorrhage; carotid revascularization if indicated.",
+        nutrition: "Swallowing (dysphagia) screen BEFORE giving any oral food/fluids/meds; NG tube feeding if unsafe to swallow.",
+        nonPharm: "Aspiration prevention, VTE prophylaxis, early mobilization/physiotherapy, speech & occupational therapy."
+      },
+      {
+        section: "14.3",
+        name: "PNEUMONIA (COMMUNITY & HOSPITAL ACQUIRED)",
+        page: 692,
+        firstLine: "Community-Acquired Pneumonia (outpatient/mild-mod): Amoxicillin 500 mg–1 g PO TID (or Amoxicillin-Clavulanate) ± Azithromycin/Doxycycline for 5–7 days; Severe/inpatient: Ceftriaxone 1–2 g IV daily + Azithromycin PO/IV (Route: PO/IV • Duration: 5–7 days).",
+        secondLine: "Hospital-acquired / severe / penicillin-allergic: Piperacillin-Tazobactam or Cefepime or Levofloxacin/Moxifloxacin per STG & culture (Route: IV/PO • Duration: 7–14 days).",
+        surgical: "Thoracentesis or chest tube drainage for parapneumonic effusion/empyema; bronchoscopy/ICU mechanical ventilation if respiratory failure.",
+        nutrition: "Adequate hydration and high-calorie, high-protein meals; small frequent meals if dyspneic.",
+        nonPharm: "O2 therapy if SpO2 <90–92%, antipyretics, incentive spirometry/deep breathing, smoking cessation, pneumococcal/influenza vaccination."
+      },
+      {
+        section: "15.5",
+        name: "ANAPHYLAXIS",
+        page: 703,
+        firstLine: "Epinephrine (Adrenaline) 1:1000 (1 mg/mL) 0.3–0.5 mg IM into anterolateral mid-thigh immediately (repeat q5–15 min if needed) + supine/legs elevated + high-flow O2 + IV crystalloid bolus (Route: IM/IV • Duration: Immediate emergency).",
+        secondLine: "Adjuncts after epinephrine: Chlorpheniramine / Diphenhydramine IV/PO + Hydrocortisone 100–200 mg IV (Route: IV/PO • Duration: 1–3 days).",
+        surgical: "Emergency airway management (intubation or cricothyrotomy) if severe refractory laryngeal/airway angioedema.",
+        nutrition: "NPO until airway edema and respiratory distress fully resolve, then strict allergen avoidance.",
+        nonPharm: "Identify & strictly avoid trigger (drug, food, insect sting), observe for biphasic reaction (6–24 hrs), prescribe epinephrine auto-injector/action plan."
+      },
+      {
+        section: "16.1",
+        name: "PEDIATRIC EMERGENCIES (ABCD / SHOCK / HYPOGLYCEMIA)",
+        page: 734,
+        firstLine: "Pediatric ABCD stabilization: Airway/O2 (SpO2 ≥94%), hypoglycemia correction (Dextrose 10% 2–5 mL/kg IV if RBS <3 mmol/L or <54 mg/dL), shock fluid bolus (10–20 mL/kg isotonic crystalloid with reassessment), seizure control (Diazepam/Lorazepam) (Route: IV/PR/Inhalation • Duration: Immediate).",
+        secondLine: "Empiric IV antibiotics (e.g., Ampicillin + Gentamicin for neonates; Ceftriaxone for older children) if sepsis/meningitis suspected (Route: IV • Duration: Per diagnosis).",
+        surgical: "Urgent pediatric surgical/ENT/neurosurgical referral for airway obstruction, acute abdomen, trauma, or raised ICP.",
+        nutrition: "Continue breastfeeding/age-appropriate feeding once stabilized; ReSoMal/ORS or F-75/F-100 carefully if severely malnourished.",
+        nonPharm: "Strict weight-based dosing, thermoregulation (prevent hypothermia), caregiver danger-sign counseling."
+      },
+      {
+        section: "17.4",
+        name: "GENITAL ULCER SYNDROME (GUS)",
+        page: 924,
+        firstLine: "Syndromic Genital Ulcer Syndrome (Herpes + Syphilis): Acyclovir 400 mg PO TID ×7 days (for genital herpes) + Benzathine Penicillin G 2.4 million IU IM single dose (for syphilis) (Route: PO & IM • Duration: 7 days / single dose).",
+        secondLine: "If penicillin-allergic (non-pregnant): Doxycycline 100 mg PO BID ×14 days (for syphilis); if chancroid suspected/endemic per STG, Azithromycin 1 g PO single dose or Ceftriaxone 250 mg IM single dose (Route: PO/IM • Duration: Single dose to 14 days).",
+        surgical: "Incision/drainage generally avoided for buboes unless fluctuant/suppurative (needle aspiration preferred over incision).",
+        nutrition: "Standard healthy diet; maintain perineal hygiene and avoid irritating soaps/douches.",
+        nonPharm: "Treat sexual partners, abstain from sex until lesions heal & treatment completes, consistent condom use, HIV & syphilis counseling/testing."
+      }
+    ].map(d => ({
+      ...d,
+      key: `${d.section}__${d.page}`
+    }));
+
+    let casesCompleted = 0;
+    const state = { cc: "", duration: "", direct: false, symptoms: new Set(), counted: false, selectedDiag: null };
+
+    function switchView(viewId, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      if (btn) btn.classList.add("active");
+      updateSelectionBar();
+      window.scrollTo(0, 0);
+    }
+
+    function showStep(id) {
+      document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightMatch(text, query) {
+      if (!query) return text;
+      const re = new RegExp(`(${escapeRegExp(query)})`, "i");
+      return text.replace(re, "<mark>$1</mark>");
+    }
+
+    function getSpecificDiagnosisMatches(rawInput) {
+      const q = (rawInput || "").trim().toLowerCase();
+      if (!q) return [];
+      const startsWithName = [];
+      const startsWithWord = [];
+      const containsName = [];
+
+      for (const item of SPECIFIC_DIAGNOSES) {
+        const nameLow = item.name.toLowerCase();
+        const words = nameLow.split(/[^a-z0-9]+/);
+        if (nameLow.startsWith(q)) {
+          startsWithName.push(item);
+        } else if (words.some(w => w.startsWith(q))) {
+          startsWithWord.push(item);
+        } else if (nameLow.includes(q)) {
+          containsName.push(item);
+        }
+      }
+      return [...startsWithName, ...startsWithWord, ...containsName].slice(0, 15);
+    }
+
+    function renderSpecificDropdown(inputEl, boxEl, isDirect) {
+      const q = (inputEl.value || "").trim();
+      if (!q) {
+        boxEl.classList.remove("open");
+        boxEl.innerHTML = "";
+        return;
+      }
+      const matches = getSpecificDiagnosisMatches(q);
+      if (!matches.length) {
+        boxEl.classList.add("open");
+        boxEl.innerHTML = `<div class="suggest-header"><span>በ "${q}" የሚዛመድ Specific Diagnosis አልተገኘም</span><span>0</span></div>`;
+        return;
+      }
+
+      boxEl.classList.add("open");
+      boxEl.innerHTML = `
+        <div class="suggest-header">
+          <span>Specific Diagnosis አማራጮች ለ "${q}" (ይምረጡ)</span>
+          <span>${matches.length}</span>
+        </div>
+        ${matches.map((m, idx) => `
+          <div class="suggest-item ${idx === 0 ? "active-item" : ""}" data-key="${m.key}">
+            <span class="suggest-title">${highlightMatch(m.name, q)}</span>
+            <span class="suggest-meta">Sec.${m.section} • p.${m.page}</span>
+          </div>
+        `).join("")}
+      `;
+
+      boxEl.querySelectorAll(".suggest-item").forEach(row => {
+        row.onmousedown = e => {
+          e.preventDefault();
+          const chosen = SPECIFIC_DIAGNOSES.find(d => d.key === row.getAttribute("data-key"));
+          if (!chosen) return;
+          state.selectedDiag = chosen;
+          inputEl.value = chosen.name;
+          boxEl.classList.remove("open");
+          if (isDirect) {
+            state.direct = true;
+            state.cc = chosen.name;
+            state.symptoms.clear();
+            goStep4();
+          }
+        };
+      });
+    }
+
+    const ccInput = document.getElementById("cc");
+    const ccSuggest = document.getElementById("ccSuggest");
+    const directInput = document.getElementById("directDiagnosis");
+    const directSuggest = document.getElementById("directSuggest");
+
+    ccInput.addEventListener("input", () => {
+      state.selectedDiag = null;
+      renderSpecificDropdown(ccInput, ccSuggest, false);
+    });
+    ccInput.addEventListener("focus", () => renderSpecificDropdown(ccInput, ccSuggest, false));
+    ccInput.addEventListener("blur", () => setTimeout(() => ccSuggest.classList.remove("open"), 150));
+
+    directInput.addEventListener("input", () => {
+      state.selectedDiag = null;
+      renderSpecificDropdown(directInput, directSuggest, true);
+    });
+    directInput.addEventListener("focus", () => renderSpecificDropdown(directInput, directSuggest, true));
+    directInput.addEventListener("blur", () => setTimeout(() => directSuggest.classList.remove("open"), 150));
+
+    function findMatchedDiagnosis(queryText) {
+      if (state.selectedDiag) return state.selectedDiag;
+      const q = (queryText || "").trim().toLowerCase();
+      if (!q) return null;
+      for (const item of SPECIFIC_DIAGNOSES) {
+        if (q === item.name.toLowerCase() || q.includes(item.name.toLowerCase())) {
+          return item;
+        }
+      }
+      for (const item of SPECIFIC_DIAGNOSES) {
+        if (item.name.toLowerCase().startsWith(q)) {
+          return item;
+        }
+      }
+      for (const item of SPECIFIC_DIAGNOSES) {
+        const keywords = item.name.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+        if (keywords.some(k => q.includes(k))) {
+          return item;
+        }
+      }
+      return null;
+    }
+
+    function goDirectPage2() {
+      const dx = (directInput.value || "").trim();
+      if (!dx) return alert("እባክዎ Specific Diagnosis ፊደል በመጻፍ ይምረጡ።");
+      state.direct = true;
+      state.cc = dx;
+      state.symptoms.clear();
+      goStep4();
+    }
+
+    function goStep2() {
+      const cc = (ccInput.value || "").trim();
+      if (!cc) return alert("እባክዎ Chief Complaint ወይም Specific Diagnosis ያስገቡ።");
+      state.direct = false;
+      state.cc = cc;
+      state.duration = (document.getElementById("ccDuration").value || "").trim();
+      document.getElementById("ccContextBanner").textContent = `Selected / Entered: "${cc}"`;
+      const chips = document.getElementById("symptomChips");
+      chips.innerHTML = "";
+      ["Fever / Chills", "Chest Pain / Dyspnea", "Abdominal Pain / Diarrhea", "Edema / Oliguria", "Headache / Seizure / Weakness", "Rash / Ulcer / Discharge"].forEach(sym => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (state.symptoms.has(sym) ? " active" : "");
+        b.textContent = sym;
+        b.onclick = () => {
+          state.symptoms.has(sym) ? state.symptoms.delete(sym) : state.symptoms.add(sym);
+          b.classList.toggle("active");
+        };
+        chips.appendChild(b);
+      });
+      showStep("step2");
+    }
+
+    function goStep4() {
+      if (!state.counted) {
+        casesCompleted += 1;
+        state.counted = true;
+        document.getElementById("usagePill").textContent = `Cases Completed: ${casesCompleted}`;
+      }
+      const combined = `${state.cc} ${[...state.symptoms].join(" ")}`;
+      const match = findMatchedDiagnosis(combined);
+      const wt = (document.getElementById("weight").value || "").trim();
+      const age = (document.getElementById("age").value || "").trim();
+      const bp = (document.getElementById("bp").value || "").trim();
+      const spo2 = (document.getElementById("spo2").value || "").trim();
+      const wtText = wt ? `${wt} kg` : "patient weight (kg)";
+
+      const dxLabel = match
+        ? `${match.name} (Sec. ${match.section} • STG 4th Ed. Page ${match.page})`
+        : `${state.cc} (STG 4th Ed. Specific Evaluation)`;
+
+      const tx = match || {
+        firstLine: `Initiate targeted STG 4th Ed. treatment for ${state.cc} adjusted for ${wtText} • Route & Duration: Per STG protocol.`,
+        secondLine: "Escalate therapy or refer to specialist/inpatient care if severe or refractory.",
+        surgical: "Evaluate for surgical, procedural, or emergency intervention when indicated.",
+        nutrition: "Maintain hydration and balanced nutrition per clinical tolerance.",
+        nonPharm: "Monitor vitals, labs, and danger signs; counsel patient and schedule follow-up."
+      };
+
+      const vitalsLine = [age && `Age: ${age}`, wt && `Wt: ${wt} kg`, bp && `BP: ${bp}`, spo2 && `SpO2: ${spo2}%`].filter(Boolean).join(" • ");
+
+      document.getElementById("step4Badge").textContent = state.direct ? "Direct Specific Diagnosis Summary" : "Specific Clinical Summary";
+      document.getElementById("finalSummary").innerHTML = `
+        <h3>Specific Diagnosis</h3>
+        <p><strong>${dxLabel}</strong></p>
+        ${vitalsLine ? `<p><strong>Patient / Vitals:</strong> ${vitalsLine}</p>` : ""}
+        <p><strong>Input:</strong> ${state.cc} ${state.duration ? `(${state.duration})` : ""}</p>
+        <p><strong>Selected Symptoms:</strong> ${[...state.symptoms].join(", ") || "None"}</p>
+
+        <div class="teach-box"><strong>Specific STG 4th Ed. Protocol:</strong> Tailored specifically for <strong>${match ? match.name : state.cc}</strong> (${wtText}). Verify allergies, pregnancy/lactation, and organ function before dosing.</div>
+
+        <h3>First-Line Pharmacological Treatment (Drug • Dose • Route • Duration)</h3>
+        <ul><li>${tx.firstLine}</li></ul>
+
+        <h3>Second-Line Pharmacological Treatment (Drug • Dose • Route • Duration)</h3>
+        <ul><li>${tx.secondLine}</li></ul>
+
+        <h3>Surgical / Procedural / Emergency Intervention</h3>
+        <ul><li>${tx.surgical}</li></ul>
+
+        <h3>Nutritional Recommendations</h3>
+        <ul><li>${tx.nutrition}</li></ul>
+
+        <h3>Non-Pharmacological / Psychosocial / Follow-Up Care</h3>
+        <ul><li>${tx.nonPharm}</li></ul>
+
+        <div class="final-dx-box"><strong>Final Specific Diagnosis:</strong> ${dxLabel}</div>
+      `;
+      showStep("step4");
+    }
+
+    function copySummaryText() {
+      const txt = document.getElementById("finalSummary").innerText.trim();
+      navigator.clipboard?.writeText(txt).then(() => {
+        document.getElementById("copyStatusMsg").textContent = "Copied to clipboard.";
+      });
+    }
+
+    /* Index Logic */
+    const mainContent = document.getElementById("mainContent");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const totalCountBadge = document.getElementById("totalCountBadge");
+    const visibleCountBadge = document.getElementById("visibleCountBadge");
+    const selectionBar = document.getElementById("selectionBar");
+    const selectedCountText = document.getElementById("selectedCountText");
+    const copySelectedBtn = document.getElementById("copySelectedBtn");
+    const clearSelectionBtn = document.getElementById("clearSelectionBtn");
+
+    let searchQuery = "";
+    const selectedKeys = new Set();
+    totalCountBadge.textContent = `ጠቅላላ: ${SPECIFIC_DIAGNOSES.length}`;
+
+    function formatLine(e) {
+      return `${e.name} (Sec. ${e.section}, p. ${e.page})\nFirst-Line: ${e.firstLine}\nSecond-Line: ${e.secondLine}`;
+    }
+
+    function updateSelectionBar() {
+      const onIndex = document.getElementById("indexView").classList.contains("active");
+      selectedCountText.textContent = `${selectedKeys.size} ተመርጠዋል`;
+      selectionBar.classList.toggle("visible", Boolean(onIndex && selectedKeys.size > 0));
+    }
+
+    function renderIndex() {
+      const q = searchQuery.trim().toLowerCase();
+      const items = SPECIFIC_DIAGNOSES.filter(it => {
+        if (!q) return true;
+        return (
+          it.section.toLowerCase().includes(q) ||
+          it.name.toLowerCase().includes(q) ||
+          String(it.page).includes(q) ||
+          it.firstLine.toLowerCase().includes(q)
+        );
+      });
+
+      visibleCountBadge.textContent = `የሚታዩ: ${items.length}`;
+      if (!items.length) {
+        mainContent.innerHTML = `<div class="card">ውጤት አልተገኘም።</div>`;
+        return;
+      }
+
+      mainContent.innerHTML = `
+        <div class="items-grid">
+          ${items.map(it => {
+            const chk = selectedKeys.has(it.key) ? "checked" : "";
+            return `
+              <article class="diag-card">
+                <div>
+                  <div class="diag-top">
+                    <span class="sec-code">Sec. ${it.section}</span>
+                    <span class="page-tag">ገፅ ${it.page}</span>
+                  </div>
+                  <div class="diag-name">${it.name}</div>
+                  <div class="diag-preview"><strong>1st Line:</strong> ${it.firstLine}</div>
+                </div>
+                <div class="diag-actions">
+                  <label class="select-check"><input type="checkbox" data-key="${it.key}" ${chk}><span>ምረጥ</span></label>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="copy-btn use-btn" data-use="${it.key}">ተጠቀም</button>
+                    <button type="button" class="copy-btn" data-copy="${it.key}">ቅዳ</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      mainContent.querySelectorAll('input[type="checkbox"][data-key]').forEach(cb => {
+        cb.onchange = e => {
+          const k = e.target.getAttribute("data-key");
+          e.target.checked ? selectedKeys.add(k) : selectedKeys.delete(k);
+          updateSelectionBar();
+        };
+      });
+
+      mainContent.querySelectorAll('button[data-use]').forEach(btn => {
+        btn.onclick = () => {
+          const entry = SPECIFIC_DIAGNOSES.find(e => e.key === btn.getAttribute("data-use"));
+          if (!entry) return;
+          state.selectedDiag = entry;
+          state.direct = true;
+          state.cc = entry.name;
+          state.symptoms.clear();
+          directInput.value = entry.name;
+          switchView("clinicalView", document.querySelector(".tab-btn"));
+          goStep4();
+        };
+      });
+
+      mainContent.querySelectorAll('button[data-copy]').forEach(btn => {
+        btn.onclick = () => {
+          const entry = SPECIFIC_DIAGNOSES.find(e => e.key === btn.getAttribute("data-copy"));
+          if (entry) {
+            navigator.clipboard?.writeText(formatLine(entry));
+            btn.textContent = "ተቀድቷል ✓";
+            btn.classList.add("copied");
+            setTimeout(() => { btn.textContent = "ቅዳ"; btn.classList.remove("copied"); }, 1000);
+          }
+        };
+      });
+    }
+
+    searchInput.oninput = e => {
+      searchQuery = e.target.value;
+      clearSearchBtn.style.display = searchQuery ? "block" : "none";
+      renderIndex();
+    };
+    clearSearchBtn.onclick = () => {
+      searchInput.value = "";
+      searchQuery = "";
+      clearSearchBtn.style.display = "none";
+      renderIndex();
+    };
+    copySelectedBtn.onclick = () => {
+      const lines = SPECIFIC_DIAGNOSES.filter(e => selectedKeys.has(e.key)).map(formatLine).join("\n\n");
+      if (lines) navigator.clipboard?.writeText(lines);
+    };
+    clearSelectionBtn.onclick = () => {
+      selectedKeys.clear();
+      updateSelectionBar();
+      renderIndex();
+    };
+
+    renderIndex();
+  </script>
+</body>
+</html>
